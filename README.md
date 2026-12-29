@@ -1,67 +1,82 @@
 # PostGuard
-A blog publishing platform that checks each post with moderation rules before it can be published.
 
-Stack: FastAPI, SQLite, Alembic, React (Vite), Axios, OpenAPI Generator.
+A blog publishing platform that checks every post before it can be published.
 
-## Requirements
-Python 3.10+ and Node.js 20.19+ or 22.12+. Java is needed only to regenerate the SDK.
+**Stack:** FastAPI · SQLite · Alembic · React · Axios · OpenAPI Generator
 
-## Run on Windows
-    setupdev.bat
-    runapplication.bat
+## Setup
 
-## Run on macOS or Linux
-    python3 -m venv env && source env/bin/activate
-    pip install -r requirements.txt
-    pip install ./sdk
-    alembic upgrade head
-    python main.py
+Needs Python 3.10+ and Node.js 20.19+ or 22.12+ (Java only to regenerate the SDK).
+
+**Windows**
+
+```bat
+setupdev.bat
+runapplication.bat
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv env && source env/bin/activate
+pip install -r requirements.txt
+pip install ./sdk
+alembic upgrade head      # creates the SQLite database
+python main.py
+```
+
 In a second terminal:
 
-    cd frontend && npm install && npm start
+```bash
+cd frontend && npm install && npm start
+```
 
-App: http://localhost:3000, API docs: http://localhost:8000/docs
+App: http://localhost:3000 · API docs: http://localhost:8000/docs
 
-## Sample data (optional, run once)
-    python -c "import sqlite3; c = sqlite3.connect('postguard.db'); c.executescript(open('seed_data.sql').read())"
+**Sample data** (optional, run once after setup, with `env` active)
 
-## Tests
-    pytest
+```bash
+python -c "import sqlite3; c = sqlite3.connect('postguard.db'); c.executescript(open('seed_data.sql').read())"
+```
 
-## Post lifecycle
-draft -> approved -> published, or draft -> flagged
+## How it works
 
-Any other move returns 409. A missing post returns 404 and invalid input returns 422.
+`draft → approved → published`, or `draft → flagged`
 
-## Moderation rules
-- Content length of 50 to 2000 characters
-- Banned words, matched as whole words
-- More than 70% capital letters (when there are at least 10 letters)
-- "!!!" or an aggressive phrase
+| Rule | A post is flagged if |
+|---|---|
+| Length | content is under 50 or over 2000 characters |
+| Banned words | a listed word appears (whole words only) |
+| Capitals | over 70% of letters are capitals (at least 10 letters) |
+| Tone | it has `!!!` or an aggressive phrase |
 
-All failed rules are reported together.
+All failed rules are shown together. Tone detection is a rule-based simulation of AI.
 
 ## Design decisions
-- Short posts can be saved as drafts; length is checked on submit.
-- Flagged posts cannot be resubmitted, since there is no edit endpoint.
-- Published posts are read-only: no endpoint changes their content.
-- Tone detection is rule-based, a simulation of an AI service.
 
-## Python SDK
-With the API running:
+- Short drafts can be saved; rules run on submit.
+- Flagged posts cannot be resubmitted, as there is no edit endpoint.
+- Published posts are read-only.
+- Errors: 404 (not found), 409 (wrong status), 422 (invalid input).
 
-    npx @openapitools/openapi-generator-cli generate -i http://localhost:8000/openapi.json -g python -o sdk --package-name moderation_sdk
+## Tests and SDK
 
-`--package-name` makes the expected `moderation_sdk` import work. Example: `python sdk_example.py`
+```bash
+pytest
+python sdk_example.py     # API must be running
+```
 
-## Note
-Developed on macOS. The Windows scripts have not yet been tested on Windows.
+Regenerate the SDK:
+
+```bash
+npx @openapitools/openapi-generator-cli generate -i http://localhost:8000/openapi.json -g python -o sdk --package-name moderation_sdk
+```
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
-| `app/` | backend: database, model, moderation rules, routes |
+| `app/` | database, model, schemas, moderation rules, routes |
 | `main.py` | starts the API |
 | `alembic/`, `alembic.ini` | database migrations |
 | `seed_data.sql` | sample posts |
@@ -70,3 +85,7 @@ Developed on macOS. The Windows scripts have not yet been tested on Windows.
 | `sdk/`, `sdk_example.py` | generated Python SDK and an example |
 | `openapitools.json` | SDK generator version |
 | `setupdev.bat`, `runapplication.bat` | Windows setup and run |
+
+## Note
+
+Developed on macOS; the application was also run on Windows.
