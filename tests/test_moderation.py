@@ -23,3 +23,11 @@ def test_banned_word_inside_another_word_is_allowed():
 @pytest.mark.parametrize("length, approved", [(49, False), (50, True), (2000, True), (2001, False)])
 def test_length_limits(length, approved):
     assert (moderate("Hello", "a" * length) == []) is approved
+
+
+@pytest.mark.parametrize("content", [
+    "I cannot believe the bus was late again this morning, fix it now!!!",
+    "Please just shut up about the match, nobody here wants to hear it again.",
+])
+def test_aggressive_tone_is_flagged(content):
+    assert moderate("Hello", content) == ["Aggressive tone"]
