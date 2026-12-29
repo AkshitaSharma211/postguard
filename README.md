@@ -56,3 +56,17 @@ With the API running:
 
 ## Note
 Developed on macOS. The Windows scripts have not yet been tested on Windows.
+
+## Project structure
+
+| Path | Contents |
+|---|---|
+| `app/` | backend: database, model, moderation rules, routes |
+| `main.py` | starts the API |
+| `alembic/`, `alembic.ini` | database migrations |
+| `seed_data.sql` | sample posts |
+| `tests/` | rule and API tests |
+| `frontend/` | React app |
+| `sdk/`, `sdk_example.py` | generated Python SDK and an example |
+| `openapitools.json` | SDK generator version |
+| `setupdev.bat`, `runapplication.bat` | Windows setup and run |
