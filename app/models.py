@@ -8,6 +8,7 @@ class Post(Base):
             "status IN ('draft','flagged','approved','published')",
             name="ck_posts_status",
         ),
+        {"sqlite_autoincrement": True},
     )
 
     id = Column(Integer, primary_key=True)
